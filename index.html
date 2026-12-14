@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convertidor: Minúsculas → MAYÚSCULAS</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .contenedor {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a3f9e;
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .botones {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primario {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secundario {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .btn-copiar {
+            background: #10b981;
+            color: white;
+        }
+
+        .resultado {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f3f4f6;
+            border-left: 4px solid #667eea;
+            border-radius: 10px;
+            min-height: 60px;
+            font-size: 1rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #1f2937;
+        }
+
+        .etiqueta {
+            font-size: 0.8rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .mensaje {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #10b981;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .mensaje.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>🔤 Minúsculas → MAYÚSCULAS</h1>
+
+        <textarea id="entrada" placeholder="Escribe tu texto en minúsculas aquí..."></textarea>
+
+        <div class="botones">
+            <button class="btn-primario" onclick="convertir()">Convertir</button>
+            <button class="btn-secundario" onclick="limpiar()">Limpiar</button>
+            <button class="btn-copiar" onclick="copiar()">Copiar</button>
+        </div>
+
+        <div class="resultado">
+            <div class="etiqueta">Resultado:</div>
+            <div id="salida"></div>
+        </div>
+
+        <div class="mensaje" id="mensaje"></div>
+    </div>
+
+    <script>
+        const entrada = document.getElementById('entrada');
+        const salida = document.getElementById('salida');
+        const mensaje = document.getElementById('mensaje');
+
+        // Conversión en tiempo real mientras se escribe
+        entrada.addEventListener('input', convertir);
+
+        function convertir() {
+            const texto = entrada.value;
+            salida.textContent = texto.toUpperCase();
+        }
+
+        function limpiar() {
+            entrada.value = '';
+            salida.textContent = '';
+            entrada.focus();
+        }
+
+        function copiar() {
+            const texto = salida.textContent;
+            if (!texto) {
+                mostrarMensaje('⚠️ No hay nada que copiar', '#f59e0b');
+                return;
+            }
+
+            // Usa la API del portapapeles con fallback
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(texto).then(() => {
+                    mostrarMensaje('✅ ¡Texto copiado al portapapeles!');
+                }).catch(() => {
+                    fallbackCopiar(texto);
+                });
+            } else {
+                fallbackCopiar(texto);
+            }
+        }
+
+        function fallbackCopiar(texto) {
+            const areaTemp = document.createElement('textarea');
+            areaTemp.value = texto;
+            document.body.appendChild(areaTemp);
+            areaTemp.select();
+            try {
+                document.execCommand('copy');
+                mostrarMensaje('✅ ¡Texto copiado!');
+            } catch (err) {
+                mostrarMensaje('❌ No se pudo copiar', '#ef4444');
+            }
+            document.body.removeChild(areaTemp);
+        }
+
+        function mostrarMensaje(texto, color = '#10b981') {
+            mensaje.textContent = texto;
+            mensaje.style.color = color;
+            mensaje.classList.add('visible');
+            setTimeout(() => mensaje.classList.remove('visible'), 2000);
+        }
+    </script>
+</body>
+</html>
